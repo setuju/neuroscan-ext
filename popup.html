@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>NeuroScan Extension</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>🔍 NeuroScan</h1>
+      <div class="subtitle">ADHD · Autism · Dyslexia Audit</div>
+    </div>
+    <span class="version">v0.6.1</span>
+  </header>
+
+  <div class="actions">
+    <button id="scanBtn" type="button">Quick Scan Tab</button>
+    <button id="cdpBtn" type="button" title="Uses Chrome DevTools Accessibility Tree & Media Emulation">🔬 DevTools Audit</button>
+    <button id="deepBtn" class="full-span" type="button">Open Full Web Report (neuro.saturumah.net) ↗</button>
+  </div>
+
+  <main id="output" aria-live="polite">
+    <div class="placeholder">
+      <strong>Quick Scan Tab</strong> audits computed CSS &amp; Web Animations instantly.<br />
+      <strong>🔬 DevTools Audit</strong> attaches Chrome DevTools Protocol (AXTree + reduced-motion emulation) for engine-level precision.
+    </div>
+  </main>
+
+  <footer>
+    <span>Dev: <strong>jack</strong> (<a href="mailto:jack@saturumah.net">jack@saturumah.net</a>)</span>
+    <span>
+      <a href="https://saturumah.net" target="_blank" rel="noopener">saturumah.net</a> ·
+      <a href="https://github.com/setuju" target="_blank" rel="noopener">github.com/setuju</a>
+    </span>
+  </footer>
+
+  <script type="module" src="src/popup.js"></script>
+</body>
+</html>
