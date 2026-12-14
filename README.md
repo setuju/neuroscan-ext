@@ -104,4 +104,4 @@ This generates clean, store-ready Manifest V3 archives in the parent directory:
 ## 🔒 Privacy & License
 
 * **100% Local & Zero Data Collection:** All audits run strictly inside your browser's memory. No browsing history, DOM content, or IP addresses are sent to any server unless you explicitly click **Open Full Web Report (`neuro.saturumah.net`) ↗**.
-* **License:** **AGPL-3.0-or-later** — Copyright (c) 2026 **jack** ([SatuRumah.net](https://saturumah.net) · `jack@saturumah.net`). See [`LICENSE`](https://www.google.com/search?q=LICENSE).
+* **License:** **AGPL-3.0-or-later** — Copyright (c) 2026 **jack** ([SatuRumah.net](https://saturumah.net) · `jack@saturumah.net`). See [`LICENSE`](LICENSE).
