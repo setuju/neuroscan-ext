@@ -1,37 +1,44 @@
 {
-  "manifest_version": 3,
-  "name": "NeuroScan — Neurodivergent Accessibility Scanner",
-  "version": "0.6.1",
-  "author": "Jack SatuRumah Network",
-  "homepage_url": "https://saturumah.net",
-  "description": "Audit any active webpage for ADHD, autism, and dyslexia barriers in seconds using computed browser styles and DevTools Accessibility Engine.",
-  "developer": {
-    "name": "jack",
-    "url": "https://github.com/setuju"
-  },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "neuroscan@saturumah.net",
-      "strict_min_version": "109.0",
-      "data_collection_permissions": {
-        "required": ["none"]
-      }
+    "manifest_version": 3,
+    "name": "NeuroScan \u2014 Neurodivergent Accessibility Scanner",
+    "version": "0.6.1",
+    "author": "Jack SatuRumah Network",
+    "homepage_url": "https://saturumah.net",
+    "description": "Audit active webpages for ADHD, autism, and dyslexia barriers using computed styles & DevTools Accessibility Engine.",
+    "developer": {
+        "name": "jack",
+        "url": "https://github.com/setuju"
+    },
+    "browser_specific_settings": {
+        "gecko": {
+            "id": "neuroscan@saturumah.net",
+            "strict_min_version": "109.0",
+            "data_collection_permissions": {
+                "required": [
+                    "none"
+                ]
+            }
+        }
+    },
+    "permissions": [
+        "activeTab",
+        "scripting"
+    ],
+    "host_permissions": [
+        "https://neuro.saturumah.net/*"
+    ],
+    "action": {
+        "default_popup": "popup.html",
+        "default_title": "Scan this page with NeuroScan",
+        "default_icon": {
+            "16": "icons/icon16.png",
+            "48": "icons/icon48.png",
+            "128": "icons/icon128.png"
+        }
+    },
+    "icons": {
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
     }
-  },
-  "permissions": ["activeTab", "scripting"],
-  "host_permissions": ["https://neuro.saturumah.net/*"],
-  "action": {
-    "default_popup": "popup.html",
-    "default_title": "Scan this page with NeuroScan",
-    "default_icon": {
-      "16": "icons/icon16.png",
-      "48": "icons/icon48.png",
-      "128": "icons/icon128.png"
-    }
-  },
-  "icons": {
-    "16": "icons/icon16.png",
-    "48": "icons/icon48.png",
-    "128": "icons/icon128.png"
-  }
 }
