@@ -106,6 +106,14 @@ This generates clean, store-ready Manifest V3 archives in the parent directory:
 * **100% Local & Zero Data Collection:** All audits run strictly inside your browser's memory. No browsing history, DOM content, or IP addresses are sent to any server unless you explicitly click **Open Full Web Report (`neuro.saturumah.net`) ↗**.
 * **License:** **AGPL-3.0-or-later** — Copyright (c) 2026 **jack** ([SatuRumah.net](https://saturumah.net) · `jack@saturumah.net`). See [`LICENSE`](LICENSE).
 
+## Video Demo
+
+Watch the full NeuroScan walkthrough (Web Scanner, Microsoft Edge & Firefox Extensions, and Chromium DevTools CDP 1.3 AXTree) on YouTube:
+
+[![NeuroScan — Open-Source Neurodivergent Accessibility Scanner Demo](https://img.youtube.com/vi/y8A15q-zzTc/maxresdefault.jpg)](https://www.youtube.com/watch?v=y8A15q-zzTc)
+
+* **YouTube Video Demo:** [https://www.youtube.com/watch?v=y8A15q-zzTc](https://www.youtube.com/watch?v=y8A15q-zzTc)
+
 ## Install & Try NeuroScan
 
 * **Web Scanner (Instant & Free):** [https://neuro.saturumah.net/](https://neuro.saturumah.net/)
