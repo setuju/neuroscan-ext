@@ -2,3 +2,4 @@ dist-chrome/
 *.zip
 .DS_Store
 Thumbs.db
+docs/**/*.zip
