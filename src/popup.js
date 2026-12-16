@@ -7,13 +7,6 @@ const deepBtn = document.getElementById('deepBtn');
 
 let lastReport = null;
 
-const escapeHtml = (str) =>
-  String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
 const renderReport = (report) => {
   lastReport = report;
   const { summary, results, engine } = report;
