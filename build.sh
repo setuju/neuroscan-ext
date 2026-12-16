@@ -2,9 +2,9 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OUT_DIR="$(dirname "$ROOT_DIR")"
+OUT_DIR="${ROOT_DIR}/artifacts"
+mkdir -p "$OUT_DIR"
 
-# Pre-build validation on manifest, required files, and JS
 php -r '
   $m = json_decode(file_get_contents($argv[1] . "/manifest.json"), true);
   if (!is_array($m) || empty($m["version"]) || strlen((string)($m["description"] ?? "")) > 132) {
@@ -17,11 +17,9 @@ VERSION=$(php -r 'echo json_decode(file_get_contents($argv[1] . "/manifest.json"
 
 echo "📦 Building NeuroScan Extension v${VERSION}..."
 
-# 1. Firefox Add-ons (AMO) clean package
 rm -f "${OUT_DIR}/neuroscan-firefox-v${VERSION}.zip"
 (cd "$ROOT_DIR" && zip -qr "${OUT_DIR}/neuroscan-firefox-v${VERSION}.zip" manifest.json popup.html popup.css src/ icons/ README.md LICENSE)
 
-# 2. Chromium base template (Chrome & Edge)
 build_chromium_zip() {
   local TARGET_NAME="$1"
   local TMP_DIR
@@ -52,5 +50,4 @@ build_chromium_zip "neuroscan-edge-v${VERSION}.zip"
 
 echo "✅ Built: ${OUT_DIR}/neuroscan-firefox-v${VERSION}.zip"
 
-# Mandatory post-build smoke test for Firefox, Chrome, and Edge archives
 "$ROOT_DIR/smoketest.sh"

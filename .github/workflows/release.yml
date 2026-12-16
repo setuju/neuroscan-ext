@@ -44,19 +44,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: neuroscan-ext-packages-v${{ steps.meta.outputs.version }}
-          path: |
-            ../neuroscan-firefox-v*.zip
-            ../neuroscan-edge-v*.zip
-            ../neuroscan-chrome-v*.zip
+          path: artifacts/neuroscan-*-v*.zip
 
       - name: Publish GitHub Release on version tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            ../neuroscan-firefox-v*.zip
-            ../neuroscan-edge-v*.zip
-            ../neuroscan-chrome-v*.zip
+          files: artifacts/neuroscan-*-v*.zip
           generate_release_notes: true
 
   publish-stores:

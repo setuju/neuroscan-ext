@@ -2,11 +2,10 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-OUT_DIR="$(dirname "$ROOT_DIR")"
+OUT_DIR="${ROOT_DIR}/artifacts"
 
 echo "🧪 Running NeuroScan Extension Smoke Test..."
 
-# 1. Validate source manifest.json
 php -r '
   $path = $argv[1] . "/manifest.json";
   if (!is_file($path)) {
@@ -35,7 +34,6 @@ php -r '
   echo "✅ Source manifest.json OK (v" . $m["version"] . ", desc=" . strlen((string)$m["description"]) . " chars)\n";
 ' "$ROOT_DIR"
 
-# 2. Check required extension files & assets
 for req in "popup.html" "popup.css" "src/content.js" "src/popup.js" "src/devtools-audit.js" "icons/icon16.png" "icons/icon48.png" "icons/icon128.png" "LICENSE"; do
   if [ ! -e "$ROOT_DIR/$req" ]; then
     echo "❌ Missing required file: $req" >&2
@@ -44,7 +42,6 @@ for req in "popup.html" "popup.css" "src/content.js" "src/popup.js" "src/devtool
 done
 echo "✅ Required extension files & icons present."
 
-# 3. Validate JS files
 if command -v node >/dev/null 2>&1; then
   find "$ROOT_DIR/src" -type f -name "*.js" -exec node --check {} +
   echo "✅ JS syntax check (node --check) passed."
@@ -64,7 +61,6 @@ fi
 
 VERSION=$(php -r 'echo json_decode(file_get_contents($argv[1] . "/manifest.json"), true)["version"];' "$ROOT_DIR")
 
-# 4. Validate built zip archives for Firefox, Chrome, and Edge if present
 for target in "firefox" "chrome" "edge"; do
   ZIP_PATH="${OUT_DIR}/neuroscan-${target}-v${VERSION}.zip"
   if [ ! -f "$ZIP_PATH" ]; then

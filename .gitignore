@@ -3,3 +3,5 @@ dist-chrome/
 .DS_Store
 Thumbs.db
 docs/**/*.zip
+artifacts/
+neuroscan-*-v*.zip
