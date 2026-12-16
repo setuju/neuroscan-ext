@@ -1,12 +1,18 @@
 export async function runDevToolsAudit(tabId, baseReport) {
-  if (!chrome.debugger) {
+  const dbg = typeof chrome !== 'undefined' ? chrome.debugger : undefined;
+  if (
+    !dbg ||
+    typeof dbg.attach !== 'function' ||
+    typeof dbg.sendCommand !== 'function' ||
+    typeof dbg.detach !== 'function'
+  ) {
     throw new Error('DevTools Protocol (chrome.debugger) is only supported on Chromium browsers.');
   }
 
   const target = { tabId };
-  const send = (method, params = {}) => chrome.debugger.sendCommand(target, method, params);
+  const send = (method, params = {}) => dbg.sendCommand(target, method, params);
 
-  await chrome.debugger.attach(target, '1.3');
+  await dbg.attach(target, '1.3');
   try {
     await send('Accessibility.enable');
 
@@ -43,6 +49,9 @@ export async function runDevToolsAudit(tabId, baseReport) {
       features: [{ name: 'prefers-reduced-motion', value: 'reduce' }]
     });
 
+    if (typeof chrome === 'undefined' || !chrome.scripting || typeof chrome.scripting.executeScript !== 'function') {
+      throw new Error('Scripting API is unavailable for animation verification.');
+    }
     const [{ result: postEmulation }] = await chrome.scripting.executeScript({
       target: { tabId },
       func: () => {
@@ -75,7 +84,7 @@ export async function runDevToolsAudit(tabId, baseReport) {
     // Reset emulation
     await send('Emulation.setEmulatedMedia', { features: [] });
   } finally {
-    await chrome.debugger.detach(target).catch(() => {});
+    await Promise.resolve(dbg.detach(target)).catch(() => {});
   }
 
   // Recalculate summary counts
