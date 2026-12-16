@@ -1,0 +1,97 @@
+name: Extension Build, Smoke Test & Store Publish
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-smoketest:
+    name: Build & Smoke Test (Firefox, Edge, Chrome)
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: zip, mbstring
+          tools: none
+
+      - name: Read manifest version
+        id: meta
+        run: |
+          VERSION=$(php -r 'echo json_decode(file_get_contents("manifest.json"), true)["version"];')
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Run build.sh and smoketest.sh
+        run: |
+          chmod +x ./build.sh ./smoketest.sh
+          ./build.sh
+          ./smoketest.sh
+
+      - name: Upload built extension zip artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: neuroscan-ext-packages-v${{ steps.meta.outputs.version }}
+          path: |
+            ../neuroscan-firefox-v*.zip
+            ../neuroscan-edge-v*.zip
+            ../neuroscan-chrome-v*.zip
+
+      - name: Publish GitHub Release on version tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ../neuroscan-firefox-v*.zip
+            ../neuroscan-edge-v*.zip
+            ../neuroscan-chrome-v*.zip
+          generate_release_notes: true
+
+  publish-stores:
+    name: Publish to Firefox AMO & Microsoft Edge Add-ons
+    needs: build-and-smoketest
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      EXT_VERSION: ${{ needs.build-and-smoketest.outputs.version }}
+      AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+      AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+      EDGE_CLIENT_ID: ${{ secrets.EDGE_CLIENT_ID }}
+      EDGE_API_KEY: ${{ secrets.EDGE_API_KEY }}
+      EDGE_PRODUCT_ID: ${{ secrets.EDGE_PRODUCT_ID }}
+    steps:
+      - name: Download built extension zip artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: neuroscan-ext-packages-v${{ needs.build-and-smoketest.outputs.version }}
+          path: dist-release
+
+      - name: Publish to Firefox Add-ons (AMO)
+        if: env.AMO_API_KEY != '' && env.AMO_API_SECRET != ''
+        uses: wdzeng/firefox-addon@v1
+        with:
+          addon-guid: neuroscan@saturumah.net
+          xpi-path: dist-release/neuroscan-firefox-v${{ needs.build-and-smoketest.outputs.version }}.zip
+          jwt-issuer: ${{ secrets.AMO_API_KEY }}
+          jwt-secret: ${{ secrets.AMO_API_SECRET }}
+
+      - name: Publish to Microsoft Edge Add-ons
+        if: env.EDGE_CLIENT_ID != '' && env.EDGE_API_KEY != '' && env.EDGE_PRODUCT_ID != ''
+        uses: wdzeng/edge-addon@v2
+        with:
+          product-id: ${{ secrets.EDGE_PRODUCT_ID }}
+          zip-path: dist-release/neuroscan-edge-v${{ needs.build-and-smoketest.outputs.version }}.zip
+          client-id: ${{ secrets.EDGE_CLIENT_ID }}
+          api-key: ${{ secrets.EDGE_API_KEY }}
