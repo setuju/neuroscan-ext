@@ -27,6 +27,10 @@ php -r '
     fwrite(STDERR, "❌ manifest_version must be 3\n");
     exit(1);
   }
+  if (strlen((string)$m["name"]) > 45) {
+    fwrite(STDERR, "❌ name exceeds 45 chars (" . strlen((string)$m["name"]) . ")\n");
+    exit(1);
+  }
   if (strlen((string)$m["description"]) > 132) {
     fwrite(STDERR, "❌ description exceeds 132 chars (" . strlen((string)$m["description"]) . ")\n");
     exit(1);
