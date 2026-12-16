@@ -27,33 +27,89 @@ const renderReport = (report) => {
     }
   }
 
-  output.innerHTML = `
-    <div class="summary">
-      <span class="pill fail">${summary.fails} FAIL</span>
-      <span class="pill warn">${summary.warns} WARN</span>
-      <span class="pill pass">${summary.passes} PASS</span>
-      <span class="engine-tag">${escapeHtml(engine || 'live-dom')}</span>
-    </div>
-    <div class="toolbar">
-      <span>${actionable.length === 0 ? 'All checks clean!' : `${actionable.length} finding(s)`}</span>
-      <button id="copyJsonBtn" type="button">Copy JSON</button>
-    </div>
-    ${actionable.length === 0
-      ? '<div class="card"><span class="tag-pass">🟢 CLEAN</span> No FAIL or WARN barriers detected on this tab.</div>'
-      : actionable.map(i => `
-        <div class="card">
-          <div class="card-header">
-            <span>${escapeHtml(i.checker)}</span>
-            <span>${escapeHtml(i.wcag || '')}</span>
-          </div>
-          <div>
-            <span class="tag-${i.status.toLowerCase()}">[${escapeHtml(i.status)}]</span>
-            ${escapeHtml(i.message)}
-          </div>
-          ${i.fix ? `<div class="fix">💡 ${escapeHtml(i.fix)}</div>` : ''}
-        </div>
-      `).join('')}
-  `;
+  const summaryEl = document.createElement('div');
+  summaryEl.className = 'summary';
+
+  const failPill = document.createElement('span');
+  failPill.className = 'pill fail';
+  failPill.textContent = `${summary.fails} FAIL`;
+
+  const warnPill = document.createElement('span');
+  warnPill.className = 'pill warn';
+  warnPill.textContent = `${summary.warns} WARN`;
+
+  const passPill = document.createElement('span');
+  passPill.className = 'pill pass';
+  passPill.textContent = `${summary.passes} PASS`;
+
+  const engineTag = document.createElement('span');
+  engineTag.className = 'engine-tag';
+  engineTag.textContent = engine || 'live-dom';
+
+  summaryEl.append(failPill, warnPill, passPill, engineTag);
+
+  const toolbarEl = document.createElement('div');
+  toolbarEl.className = 'toolbar';
+
+  const countSpan = document.createElement('span');
+  countSpan.textContent = actionable.length === 0 ? 'All checks clean!' : `${actionable.length} finding(s)`;
+
+  const copyBtn = document.createElement('button');
+  copyBtn.id = 'copyJsonBtn';
+  copyBtn.type = 'button';
+  copyBtn.textContent = 'Copy JSON';
+
+  toolbarEl.append(countSpan, copyBtn);
+
+  const nodesToRender = [summaryEl, toolbarEl];
+
+  if (actionable.length === 0) {
+    const cleanCard = document.createElement('div');
+    cleanCard.className = 'card';
+
+    const cleanTag = document.createElement('span');
+    cleanTag.className = 'tag-pass';
+    cleanTag.textContent = '🟢 CLEAN';
+
+    cleanCard.append(cleanTag, document.createTextNode(' No FAIL or WARN barriers detected on this tab.'));
+    nodesToRender.push(cleanCard);
+  } else {
+    for (const item of actionable) {
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      const header = document.createElement('div');
+      header.className = 'card-header';
+
+      const checkerSpan = document.createElement('span');
+      checkerSpan.textContent = item.checker ?? '';
+
+      const wcagSpan = document.createElement('span');
+      wcagSpan.textContent = item.wcag || '';
+
+      header.append(checkerSpan, wcagSpan);
+
+      const bodyDiv = document.createElement('div');
+      const statusCode = String(item.status || '');
+      const statusTag = document.createElement('span');
+      statusTag.className = `tag-${statusCode.toLowerCase()}`;
+      statusTag.textContent = `[${statusCode}]`;
+
+      bodyDiv.append(statusTag, document.createTextNode(` ${item.message ?? ''}`));
+      card.append(header, bodyDiv);
+
+      if (item.fix) {
+        const fixDiv = document.createElement('div');
+        fixDiv.className = 'fix';
+        fixDiv.textContent = `💡 ${item.fix}`;
+        card.append(fixDiv);
+      }
+
+      nodesToRender.push(card);
+    }
+  }
+
+  output.replaceChildren(...nodesToRender);
 
   document.getElementById('copyJsonBtn')?.addEventListener('click', async (e) => {
     await navigator.clipboard.writeText(JSON.stringify(lastReport, null, 2));
@@ -75,23 +131,44 @@ const runBaseAudit = async () => {
 };
 
 scanBtn.addEventListener('click', async () => {
-  output.innerHTML = '<div class="placeholder">Scanning computed styles &amp; Web Animations...</div>';
+  const scanPh = document.createElement('div');
+  scanPh.className = 'placeholder';
+  scanPh.textContent = 'Scanning computed styles & Web Animations...';
+  output.replaceChildren(scanPh);
   try {
     const { result } = await runBaseAudit();
     renderReport(result);
   } catch (err) {
-    output.innerHTML = `<div class="placeholder">${escapeHtml(err.message)}</div>`;
+    const ph = document.createElement('div');
+    ph.className = 'placeholder';
+    ph.textContent = err?.message ?? String(err);
+    output.replaceChildren(ph);
   }
 });
 
 cdpBtn.addEventListener('click', async () => {
-  output.innerHTML = '<div class="placeholder">Attaching DevTools Protocol (AXTree + Reduced-Motion Emulation)...</div>';
+  const cdpPh = document.createElement('div');
+  cdpPh.className = 'placeholder';
+  cdpPh.textContent = 'Attaching DevTools Protocol (AXTree + Reduced-Motion Emulation)...';
+  output.replaceChildren(cdpPh);
   try {
     const { tab, result } = await runBaseAudit();
     const deepReport = await runDevToolsAudit(tab.id, result);
     renderReport(deepReport);
   } catch (err) {
-    output.innerHTML = `<div class="placeholder">DevTools Engine notice: ${escapeHtml(err.message)}<br><br>Tip: Use <strong>Quick Scan Tab</strong> on Firefox or when debugger access is restricted.</div>`;
+    const ph = document.createElement('div');
+    ph.className = 'placeholder';
+
+    const msgText = document.createTextNode(`DevTools Engine notice: ${err?.message ?? String(err)}`);
+    const br1 = document.createElement('br');
+    const br2 = document.createElement('br');
+    const tipPrefix = document.createTextNode('Tip: Use ');
+    const strongEl = document.createElement('strong');
+    strongEl.textContent = 'Quick Scan Tab';
+    const tipSuffix = document.createTextNode(' on Firefox or when debugger access is restricted.');
+
+    ph.append(msgText, br1, br2, tipPrefix, strongEl, tipSuffix);
+    output.replaceChildren(ph);
   }
 });
 
